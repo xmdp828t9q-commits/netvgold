@@ -1,0 +1,45 @@
+name: IPA olustur
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derle
+        run: |
+          APP=Payload/NetvGold.app
+          mkdir -p $APP
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -parse-as-library -O App.swift -o $APP/NetvGold
+          cat > $APP/Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key><string>NetvGold</string>
+            <key>CFBundleIdentifier</key><string>com.bynetvgoldv11</string>
+            <key>CFBundleName</key><string>NETV GOLD</string>
+            <key>CFBundleDisplayName</key><string>NETV GOLD</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>1.0</string>
+            <key>CFBundleVersion</key><string>1</string>
+            <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+            <key>MinimumOSVersion</key><string>16.0</string>
+            <key>LSRequiresIPhoneOS</key><true/>
+            <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+            <key>UILaunchScreen</key><dict/>
+            <key>UISupportedInterfaceOrientations</key>
+            <array>
+              <string>UIInterfaceOrientationPortrait</string>
+              <string>UIInterfaceOrientationLandscapeLeft</string>
+              <string>UIInterfaceOrientationLandscapeRight</string>
+            </array>
+            <key>NSAppTransportSecurity</key>
+            <dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+          </dict>
+          </plist>
+          PLIST
+          zip -r NetvGold-imzasiz.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetvGold-IPA
+          path: NetvGold-imzasiz.ipa
